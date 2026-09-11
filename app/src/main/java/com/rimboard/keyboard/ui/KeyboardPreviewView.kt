@@ -206,6 +206,9 @@ class KeyboardPreviewView(context: Context) : FrameLayout(context) {
             strip.setDrawerOpen(expand)
         }
 
+        /** The preview arranges nothing: it has no preference to write to. */
+        override fun onPinnedReordered(ids: List<String>) {}
+
         override fun onDrawerClosed() {
             strip.showSuggestions(SAMPLE, 0)
         }

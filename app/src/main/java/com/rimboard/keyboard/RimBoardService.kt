@@ -3975,6 +3975,15 @@ class RimBoardService : InputMethodService(),
         if (s.isDrawerOpen()) s.setDrawerOpen(false)
     }
 
+    /**
+     * The bar's own drag, which lands in the same place the panel's does.
+     *
+     * `onPinnedChanged` is the tools panel; this is the strip. One preference,
+     * one cache, one rebuild -- the two gestures differ in where the finger
+     * was, not in what they mean.
+     */
+    override fun onPinnedReordered(ids: List<String>) = onPinnedChanged(ids)
+
     override fun onPinnedChanged(ids: List<String>) {
         Prefs.setPinnedTools(this, ids)
         pinnedCache = ids

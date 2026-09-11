@@ -1547,8 +1547,13 @@ class KeyboardView(context: Context) : View(context) {
         val kb = ps.kb
         val cellW = max(kb.w, dp(44f))
         val maxW = width - dp(8f)
-        val rowH = kb.h * 1.1f
         val n = keys.size
+        // A single alternate is a bubble, and a bubble is as tall as it is
+        // wide. Drawn a full key-row tall it did not fit the headroom above the
+        // number row -- which is the topmost row, so every digit's long-press
+        // dropped below and covered the letter under it.
+        var rowH = kb.h * 1.1f
+        if (n == 1) rowH = minOf(rowH, cellW)
 
         // A compact block rather than a long row. Measured against Gboard on
         // the same phone: six alternates come out three across and two deep,
@@ -1589,15 +1594,21 @@ class KeyboardView(context: Context) : View(context) {
         // long-press costs nothing that is being read at the time.
         val minTop = dp(2f) - popupHeadroom
         if (top < minTop) {
-            // No room above. Falling below the key beats being clamped to the
-            // top edge and drawn over the key that opened it, which is what a
-            // number-row long-press did every time.
-            val below = kb.y + kb.h + dp(8f)
-            if (below + gridH <= height - dp(2f)) {
-                top = below
-                upward = false
-            } else {
+            // The gap above the key is a nicety; the headroom is not. Give up
+            // the gap first and sit the block hard against the top of the
+            // window, and only drop below the key when even that will not hold
+            // it -- a popup under the finger covers the keys you are about to
+            // reach for, so it is the last resort rather than the first.
+            if (gridH <= kb.y - minTop) {
                 top = minTop
+            } else {
+                val below = kb.y + kb.h + dp(8f)
+                if (below + gridH <= height - dp(2f)) {
+                    top = below
+                    upward = false
+                } else {
+                    top = minTop
+                }
             }
         }
         popupRect.set(left, top, left + total, top + gridH)

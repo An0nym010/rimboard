@@ -45,6 +45,15 @@ class SuggestionStripView(context: Context) : LinearLayout(context) {
         fun onToolbarToggle(expand: Boolean)
 
         /**
+         * A pinned tool was dragged to a new place on the bar.
+         *
+         * The strip reports where the finger let go and nothing else: the
+         * preference, the cache and the rebuild belong to the service, which
+         * already owns them for the tools panel's own drag.
+         */
+        fun onPinnedReordered(ids: List<String>)
+
+        /**
          * The strip was swiped upwards while it was showing words.
          *
          * The one gesture on this row that was still free. The chevron is the
@@ -94,6 +103,15 @@ class SuggestionStripView(context: Context) : LinearLayout(context) {
         const val TOOL_W_MAX = 46
         /** Width reserved for the chevron, which never scrolls away. */
         const val CHEVRON_W = 34
+
+        /**
+         * Hold before a pinned tool lifts off the bar.
+         *
+         * The same 220ms `ToolbarPanelView.LIFT_MS` uses. They are one gesture
+         * in two places, and a bar that lifts at a different speed from the
+         * panel would read as two different features.
+         */
+        const val TOOL_LIFT_MS = 220L
 
         /**
          * The other two fixed children of the row, in dp.
@@ -416,8 +434,25 @@ class SuggestionStripView(context: Context) : LinearLayout(context) {
                 downY = ev.y
                 swipeArmed = wordsShowing()
                 consumingSwipe = false
+                // Arm a lift on the tool under the finger. Not a claim on the
+                // gesture: the tap still runs if the finger leaves before the
+                // hold elapses, which is what keeps the common case working.
+                toolDownIndex = toolIndexAt(ev.x, ev.y)
+                if (toolDownIndex >= 0) {
+                    toolLiftArmed = true
+                    postDelayed(toolLift, TOOL_LIFT_MS)
+                }
             }
-            MotionEvent.ACTION_MOVE -> if (swipeArmed) {
+            MotionEvent.ACTION_MOVE -> if (toolDrag >= 0) {
+                return true
+            } else if (toolLiftArmed) {
+                // Travelled before the hold elapsed: that is a scroll of the
+                // tool row, not a lift.
+                if (kotlin.math.hypot(ev.x - downX, ev.y - downY) > touchSlop) {
+                    removeCallbacks(toolLift)
+                    toolLiftArmed = false
+                }
+            } else if (swipeArmed) {
                 val dy = ev.y - downY
                 val dx = ev.x - downX
                 if (dy < -touchSlop && kotlin.math.abs(dy) > kotlin.math.abs(dx)) {
@@ -428,6 +463,12 @@ class SuggestionStripView(context: Context) : LinearLayout(context) {
                 }
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                removeCallbacks(toolLift)
+                toolLiftArmed = false
+                if (toolDrag >= 0) {
+                    endToolDrag(ev.actionMasked == MotionEvent.ACTION_UP)
+                    return true
+                }
                 swipeArmed = false
                 consumingSwipe = false
             }
@@ -437,14 +478,65 @@ class SuggestionStripView(context: Context) : LinearLayout(context) {
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(ev: MotionEvent): Boolean {
+        // A claimed tool drag owns the stream. Handled before the swipe state
+        // below, which is about the chips and cannot be running at the same
+        // time -- the drawer is open, so there are no chips to swipe.
+        if (toolDrag >= 0) {
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_MOVE -> {
+                    dragTool(ev.x)
+                    return true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    endToolDrag(ev.actionMasked == MotionEvent.ACTION_UP)
+                    return true
+                }
+            }
+            return true
+        }
         if (ev.actionMasked == MotionEvent.ACTION_UP ||
             ev.actionMasked == MotionEvent.ACTION_CANCEL
         ) {
+            removeCallbacks(toolLift)
+            toolLiftArmed = false
             val was = consumingSwipe
             consumingSwipe = false
             if (was) return true
         }
         return consumingSwipe || super.onTouchEvent(ev)
+    }
+
+    /**
+     * Moves the held tool and slides its neighbours out of the way.
+     *
+     * Nothing is added to or removed from the row until the finger lets go.
+     * Reordering children mid-gesture re-layouts under the pointer -- the tile
+     * jumps out from under the thumb, and `LinearLayout` recomputes every left
+     * edge this arithmetic is measured against.
+     */
+    private fun dragTool(x: Float) {
+        toolDragDx = x - downX
+        val held = toolRow.getChildAt(toolDrag) ?: return
+        held.translationX = toolDragDx
+        val to = toolDropIndex()
+        val step = held.width.toFloat()
+        val d = (Anim.PREVIEW_IN_MS * Anim.durationScale).toLong()
+        for (i in 0 until toolRow.childCount) {
+            if (i == toolDrag) continue
+            val c = toolRow.getChildAt(i) ?: continue
+            // A tool between where the held one started and where it would
+            // land shuffles one place towards the gap it left.
+            val shift = when {
+                toolDrag < i && i <= to -> -step
+                to <= i && i < toolDrag -> step
+                else -> 0f
+            }
+            if (c.translationX != shift) {
+                c.animate().cancel()
+                if (d <= 0L) c.translationX = shift
+                else c.animate().translationX(shift).setDuration(d).start()
+            }
+        }
     }
 
     /**
@@ -799,6 +891,134 @@ class SuggestionStripView(context: Context) : LinearLayout(context) {
      * would restart the turn continuously and the chevron would never settle.
      */
     private var chevronTurned = false
+
+    /**
+     * Dragging a pinned tool along the bar.
+     *
+     * `ToolbarPanelView` has had this since the panel was written, and it is no
+     * use here: that view draws its tools onto its own canvas, so a drag there
+     * is arithmetic on a rectangle. These are real `IconView` children inside a
+     * `HorizontalScrollView`, and the gesture has to be taken from them without
+     * breaking the tap that is the common case.
+     *
+     * Index into [pinnedItems], or -1.
+     */
+    private var toolDrag = -1
+    private var toolDragStartX = 0f
+    private var toolDragDx = 0f
+    private var toolLiftArmed = false
+
+    /**
+     * Long enough that a tap is never mistaken for a lift, short enough that a
+     * deliberate hold does not feel stuck. The same 220ms the panel uses --
+     * these are one gesture in two places and they should feel identical.
+     */
+    private val toolLift = Runnable {
+        val i = toolDownIndex
+        if (i >= 0 && i < toolRow.childCount) {
+            toolDrag = i
+            toolDragDx = 0f
+            val v = toolRow.getChildAt(i)
+            v.animate().cancel()
+            v.scaleX = 1.18f
+            v.scaleY = 1.18f
+            v.elevation = dp(8).toFloat()
+            if (hapticOnLift) com.rimboard.keyboard.Haptics.longPress(this)
+        }
+    }
+    private var toolDownIndex = -1
+
+    /** Set by the service, so the lift buzzes only when key presses do. */
+    var hapticOnLift = false
+
+    private val locBuf = IntArray(2)
+
+    /**
+     * Where [v] sits inside this strip, in this strip's own coordinates.
+     *
+     * Via screen position rather than by summing `left` up the parent chain.
+     * The tool row is three containers deep and one of them scrolls, so the
+     * hand-summed version had to know about `centerBox`, `emojiScroll`, its
+     * `scrollX` and `rowHolder` — it omitted the first of those, the hit test
+     * landed about 100px off, and the drag simply never armed. Nothing threw;
+     * the long press just did nothing.
+     */
+    private fun leftInStrip(v: View): Int {
+        v.getLocationOnScreen(locBuf)
+        val vx = locBuf[0]
+        getLocationOnScreen(locBuf)
+        return vx - locBuf[0]
+    }
+
+    private fun topInStrip(v: View): Int {
+        v.getLocationOnScreen(locBuf)
+        val vy = locBuf[1]
+        getLocationOnScreen(locBuf)
+        return vy - locBuf[1]
+    }
+
+    /** Which pinned tool [x],[y] is over, or -1. */
+    private fun toolIndexAt(x: Float, y: Float): Int {
+        if (!drawerOpen || toolRow.childCount == 0) return -1
+        val rowTop = topInStrip(toolRow)
+        if (y < rowTop || y > rowTop + toolRow.height) return -1
+        for (i in 0 until toolRow.childCount) {
+            val c = toolRow.getChildAt(i) ?: continue
+            val left = leftInStrip(c)
+            if (x >= left && x <= left + c.width) return i
+        }
+        return -1
+    }
+
+    /** Where the dragged tool would land if it were dropped now. */
+    private fun toolDropIndex(): Int {
+        val from = toolDrag
+        if (from < 0) return -1
+        val v = toolRow.getChildAt(from) ?: return -1
+        val centre = leftInStrip(v) + v.width / 2f + toolDragDx - v.translationX
+        var to = from
+        for (i in 0 until toolRow.childCount) {
+            val c = toolRow.getChildAt(i) ?: continue
+            if (centre > leftInStrip(c) - c.translationX + c.width / 2f) to = i
+        }
+        return to
+    }
+
+    private fun endToolDrag(commit: Boolean) {
+        removeCallbacks(toolLift)
+        toolLiftArmed = false
+        val from = toolDrag
+        if (from < 0) {
+            toolDownIndex = -1
+            return
+        }
+        // Read the landing place while the drag still exists. `toolDropIndex`
+        // answers -1 once `toolDrag` is cleared, so clearing first meant the
+        // reorder was computed from nothing and silently never committed.
+        val to = if (commit) toolDropIndex() else -1
+        toolDrag = -1
+        toolDownIndex = -1
+        val v = toolRow.getChildAt(from)
+        v?.let {
+            it.animate().cancel()
+            it.scaleX = 1f
+            it.scaleY = 1f
+            it.elevation = 0f
+            it.translationX = 0f
+        }
+        for (i in 0 until toolRow.childCount) {
+            toolRow.getChildAt(i)?.let {
+                it.animate().cancel()
+                it.translationX = 0f
+            }
+        }
+        if (!commit || to == from || to < 0) return
+        val ids = pinnedItems.map { it.id }.toMutableList()
+        ids.add(to, ids.removeAt(from))
+        // The service owns the preference and the rebuild; the strip only
+        // reports where the finger let go.
+        listener?.onPinnedReordered(ids)
+    }
 
     private fun turnChevron(open: Boolean) {
         if (chevronTurned == open) return
