@@ -113,6 +113,12 @@
     <string name="pref_glide_title">Digitação por gestos</string>
     <string name="pref_glide_summary">Deslize de letra em letra para escrever uma palavra</string>
     <string name="cat_backup">Backup</string>
+    <string name="pref_preset_export_title">Exportar predefinição de tema</string>
+    <string name="pref_preset_export_summary">Salva apenas a aparência do teclado, pequeno o bastante para compartilhar</string>
+    <string name="pref_preset_import_title">Importar predefinição de tema</string>
+    <string name="pref_preset_import_summary">Aplica uma aparência de um arquivo de predefinição. Suas palavras e configurações não são alteradas.</string>
+    <string name="preset_saved">Predefinição salva</string>
+    <string name="preset_applied">Predefinição aplicada</string>
     <string name="pref_export_title">Exportar backup</string>
     <string name="pref_export_summary">Salvar configurações, palavras aprendidas e previsões em um arquivo</string>
     <string name="pref_import_title">Importar backup</string>

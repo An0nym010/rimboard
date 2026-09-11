@@ -113,6 +113,12 @@
     <string name="pref_glide_title">Saisie glissée</string>
     <string name="pref_glide_summary">Glissez de lettre en lettre pour écrire un mot</string>
     <string name="cat_backup">Sauvegarde</string>
+    <string name="pref_preset_export_title">Exporter un préréglage de thème</string>
+    <string name="pref_preset_export_summary">N\'enregistre que l\'apparence du clavier, assez petit à partager</string>
+    <string name="pref_preset_import_title">Importer un préréglage de thème</string>
+    <string name="pref_preset_import_summary">Applique une apparence depuis un fichier de préréglage. Vos mots et réglages ne sont pas touchés.</string>
+    <string name="preset_saved">Préréglage enregistré</string>
+    <string name="preset_applied">Préréglage appliqué</string>
     <string name="pref_export_title">Exporter la sauvegarde</string>
     <string name="pref_export_summary">Enregistrer réglages, mots appris et prédictions dans un fichier</string>
     <string name="pref_import_title">Importer une sauvegarde</string>

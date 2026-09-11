@@ -555,6 +555,42 @@ class SettingsActivity : LocalisedActivity() {
             ActivityResultContracts.OpenDocument()
         ) { uri -> if (uri != null) confirmRestore(uri) }
 
+        private val presetExportLauncher = registerForActivityResult(
+            ActivityResultContracts.CreateDocument("application/json")
+        ) { uri ->
+            if (uri != null) {
+                val ok = Backup.exportPreset(requireContext(), uri)
+                android.widget.Toast.makeText(
+                    requireContext(),
+                    if (ok) R.string.preset_saved else R.string.backup_export_fail,
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+        /**
+         * No confirmation dialog, unlike a restore.
+         *
+         * A restore asks first because it replaces everything and deletes what
+         * the file does not carry. A preset writes a dozen look settings and
+         * removes nothing, so the worst it can do is give you a theme you did
+         * not want -- which the preview on the screen above shows you
+         * immediately and one more import undoes.
+         */
+        private val presetImportLauncher = registerForActivityResult(
+            ActivityResultContracts.OpenDocument()
+        ) { uri ->
+            if (uri != null) {
+                val ok = Backup.applyPreset(requireContext(), uri)
+                android.widget.Toast.makeText(
+                    requireContext(),
+                    if (ok) R.string.preset_applied else R.string.backup_import_fail,
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+                if (ok) preview?.refresh()
+            }
+        }
+
         private val bgLauncher = registerForActivityResult(
             ActivityResultContracts.OpenDocument()
         ) { uri ->
@@ -808,6 +844,14 @@ class SettingsActivity : LocalisedActivity() {
             }
             if (preference.key == "backup_import") {
                 importLauncher.launch(arrayOf("*/*"))
+                return true
+            }
+            if (preference.key == "preset_export") {
+                presetExportLauncher.launch("rimboard-look.json")
+                return true
+            }
+            if (preference.key == "preset_import") {
+                presetImportLauncher.launch(arrayOf("*/*"))
                 return true
             }
             if (preference.key == "clear_learned") {

@@ -14,4 +14,19 @@
             android:title="@string/pref_import_title"
             android:summary="@string/pref_import_summary" />
 
+    <!-- A preset is the look alone. The two rows above carry the learned
+         words and the clipboard with them, which is right for your next phone
+         and wrong for anybody else. -->
+    <Preference
+            android:key="preset_export"
+            android:icon="@drawable/ic_pref_palette"
+            android:title="@string/pref_preset_export_title"
+            android:summary="@string/pref_preset_export_summary" />
+
+    <Preference
+            android:key="preset_import"
+            android:icon="@drawable/ic_pref_palette"
+            android:title="@string/pref_preset_import_title"
+            android:summary="@string/pref_preset_import_summary" />
+
 </PreferenceScreen>

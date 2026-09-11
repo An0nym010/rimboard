@@ -190,6 +190,65 @@ object BackupDoc {
     fun keysToRemove(current: Set<String>, incoming: Set<String>): Set<String> =
         current.filterNotTo(LinkedHashSet()) { it in EXCLUDED || it in incoming }
 
+    /**
+     * What kind of document this is. A backup is everything; a preset is a look.
+     */
+    const val KIND_BACKUP = "backup"
+    const val KIND_PRESET = "preset"
+
+    /**
+     * The preferences a preset carries: how the keyboard looks, and nothing
+     * about who is using it.
+     *
+     * **Listed rather than derived.** Reading `prefs_theme.xml` at build time
+     * would keep the two in step automatically right up until the regex stopped
+     * matching, and then a preset would quietly start dropping a setting.
+     * `PresetKeysTest` compares this list against that screen instead, so
+     * adding a look setting and forgetting the preset fails the build.
+     *
+     * Two keys live on the General screen and belong here anyway: key height
+     * and label scale are what a keyboard looks like, whatever screen they were
+     * filed under.
+     *
+     * Not here: the custom font and the background photo. They are files rather
+     * than preferences, and a preset small enough to paste into a message is
+     * worth more than one that carries a megabyte of somebody's wallpaper.
+     */
+    val PRESET_KEYS: Set<String> = setOf(
+        "theme", "theme_per_app", "tint_strength", "match_app_mode",
+        "app_color_source", "live_background", "bg_dim_pct", "split_mode",
+        "key_borders", "narrow_gaps", "side_pad_pct", "bottom_pad_pct",
+        "space_text", "height", "label_scale_pct",
+        // The three custom-colour slots, four colours each. Slot 1 has no
+        // suffix -- see Prefs.slotKey.
+        "cc_bg", "cc_key", "cc_text", "cc_accent",
+        "cc_bg_2", "cc_key_2", "cc_text_2", "cc_accent_2",
+        "cc_bg_3", "cc_key_3", "cc_text_3", "cc_accent_3"
+    )
+
+    /**
+     * Rows on the Look and feel screen that a preset deliberately leaves out.
+     *
+     * Named so `PresetKeysTest` can tell "decided against" from "forgotten".
+     * All four open something rather than holding a value.
+     */
+    val PRESET_EXCLUDED: Set<String> = setOf(
+        "custom_colors", "bg_pick", "bg_clear", "font_pick", "font_clear"
+    )
+
+    /** Only the look settings, for writing a preset. */
+    fun presetSettings(all: Map<String, Any?>): JSONObject =
+        encodeSettings(all.filterKeys { it in PRESET_KEYS })
+
+    /**
+     * Why this document cannot be applied as a preset, or null.
+     *
+     * A backup is accepted here: it holds every preset key among its own, and
+     * taking the look out of a full backup is a reasonable thing to want. The
+     * refusal that matters runs the other way -- see [refuse].
+     */
+    fun refusePreset(root: JSONObject): String? = refuse(root)
+
     /** Why this document cannot be restored, or null if it can be. */
     fun refuse(root: JSONObject): String? {
         if (root.optString("app") != "RimBoard") return "not a RimBoard backup"
@@ -197,6 +256,15 @@ object BackupDoc {
         // Refuse a file written by a newer build rather than importing the
         // parts that happen to still parse.
         if (format < 1 || format > FORMAT) return "unsupported backup format: $format"
+        // **A preset must never be restored as a backup.** `keysToRemove`
+        // deletes every preference the incoming file does not carry, which is
+        // right for a backup -- "this replaces your current settings" should
+        // mean it -- and catastrophic for a preset: a dozen look keys would
+        // take the languages, the learned-word settings and the dictionaries
+        // with them. The two files differ by one field, and this is the line
+        // that makes that difference matter.
+        val kind = root.optString("kind", KIND_BACKUP)
+        if (kind != KIND_BACKUP) return "that is a $kind, not a backup"
         return null
     }
 }

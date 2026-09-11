@@ -50,6 +50,80 @@ object Backup {
         }
     }
 
+    /**
+     * Writes a preset: how the keyboard looks, and nothing else.
+     *
+     * A backup carries every preference plus five files of personal data -- the
+     * learned words, the clipboard, the shortcuts. That is the right thing to
+     * hand your next phone and the wrong thing to hand a stranger, and it is
+     * the only export this app had. A preset is small enough to send to
+     * somebody without sending them your dictionary.
+     */
+    fun exportPreset(context: Context, uri: Uri): Boolean {
+        return try {
+            val root = JSONObject()
+            root.put("app", "RimBoard")
+            root.put("format", FORMAT)
+            root.put("kind", BackupDoc.KIND_PRESET)
+            root.put("exportedAt", System.currentTimeMillis())
+            root.put("settings", BackupDoc.presetSettings(Prefs.get(context).all))
+            context.contentResolver.openOutputStream(uri)?.use { out ->
+                out.write(root.toString(2).toByteArray(Charsets.UTF_8))
+            } ?: return false
+            true
+        } catch (e: Exception) {
+            android.util.Log.w(TAG, "preset export failed", e)
+            false
+        }
+    }
+
+    /**
+     * Applies a preset, touching only the look.
+     *
+     * **No `keysToRemove` here, and that is the whole difference.** A restore
+     * deletes every preference the file does not carry, because a backup is a
+     * whole install. A preset is a dozen keys; deleting everything absent from
+     * it would take the languages and the dictionaries with it. So this writes
+     * what the file holds, filtered to [BackupDoc.PRESET_KEYS], and removes
+     * nothing.
+     *
+     * A full backup is accepted as a preset -- it contains every preset key
+     * among its own, and lifting the look out of one is reasonable. The refusal
+     * runs the other way: `BackupDoc.refuse` rejects a preset offered to the
+     * restore path.
+     */
+    fun applyPreset(context: Context, uri: Uri): Boolean {
+        return try {
+            val text = context.contentResolver.openInputStream(uri)?.use {
+                it.readBytes().toString(Charsets.UTF_8)
+            } ?: return false
+            val root = JSONObject(text)
+            BackupDoc.refusePreset(root)?.let {
+                android.util.Log.w(TAG, "preset refused: $it")
+                return false
+            }
+            val incoming = BackupDoc.decodeSettings(root)
+                .filterKeys { it in BackupDoc.PRESET_KEYS }
+            if (incoming.isEmpty()) return false
+            val editor = Prefs.get(context).edit()
+            for ((key, value) in incoming) {
+                when (value) {
+                    is Boolean -> editor.putBoolean(key, value)
+                    is Int -> editor.putInt(key, value)
+                    is Long -> editor.putLong(key, value)
+                    is Float -> editor.putFloat(key, value)
+                    is String -> editor.putString(key, value)
+                    is Set<*> -> editor.putStringSet(key, value.map { it.toString() }.toSet())
+                }
+            }
+            editor.apply()
+            true
+        } catch (e: Exception) {
+            android.util.Log.w(TAG, "preset apply failed", e)
+            false
+        }
+    }
+
     fun restore(context: Context, uri: Uri): Boolean {
         return try {
             val text = context.contentResolver.openInputStream(uri)?.use {

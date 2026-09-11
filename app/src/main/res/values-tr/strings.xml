@@ -130,6 +130,12 @@
     <string name="pref_smarttap_title">Akıllı dokunma düzeltmesi</string>
     <string name="pref_smarttap_summary">İki tuş arasına denk gelen dokunuşlarda dili kullan</string>
     <string name="cat_backup">Yedekleme</string>
+    <string name="pref_preset_export_title">Görünüm şablonunu dışa aktar</string>
+    <string name="pref_preset_export_summary">Yalnızca klavyenin görünümünü kaydeder, paylaşacak kadar küçük</string>
+    <string name="pref_preset_import_title">Görünüm şablonunu içe aktar</string>
+    <string name="pref_preset_import_summary">Bir şablon dosyasından görünümü uygular. Kelimelerine ve ayarlarına dokunulmaz.</string>
+    <string name="preset_saved">Şablon kaydedildi</string>
+    <string name="preset_applied">Şablon uygulandı</string>
     <string name="pref_export_title">Yedeği dışa aktar</string>
     <string name="pref_export_summary">Ayarları, öğrenilen kelimeleri ve tahminleri bir dosyaya kaydet</string>
     <string name="pref_import_title">Yedeği içe aktar</string>

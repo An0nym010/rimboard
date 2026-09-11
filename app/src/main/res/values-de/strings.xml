@@ -113,6 +113,12 @@
     <string name="pref_glide_title">Wischeingabe</string>
     <string name="pref_glide_summary">Wische von Buchstabe zu Buchstabe, um ein Wort zu schreiben</string>
     <string name="cat_backup">Sicherung</string>
+    <string name="pref_preset_export_title">Design-Vorlage exportieren</string>
+    <string name="pref_preset_export_summary">Nur das Aussehen speichern — klein genug zum Teilen</string>
+    <string name="pref_preset_import_title">Design-Vorlage importieren</string>
+    <string name="pref_preset_import_summary">Ein Aussehen aus einer Vorlage übernehmen. Deine Wörter und Einstellungen bleiben unberührt.</string>
+    <string name="preset_saved">Vorlage gespeichert</string>
+    <string name="preset_applied">Vorlage übernommen</string>
     <string name="pref_export_title">Sicherung exportieren</string>
     <string name="pref_export_summary">Einstellungen, gelernte Wörter und Vorhersagen in eine Datei speichern</string>
     <string name="pref_import_title">Sicherung importieren</string>

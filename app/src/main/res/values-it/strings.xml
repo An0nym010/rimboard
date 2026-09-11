@@ -113,6 +113,12 @@
     <string name="pref_glide_title">Digitazione a scorrimento</string>
     <string name="pref_glide_summary">Scorri da lettera a lettera per scrivere una parola</string>
     <string name="cat_backup">Backup</string>
+    <string name="pref_preset_export_title">Esporta preset del tema</string>
+    <string name="pref_preset_export_summary">Salva solo l\'aspetto della tastiera, abbastanza piccolo da condividere</string>
+    <string name="pref_preset_import_title">Importa preset del tema</string>
+    <string name="pref_preset_import_summary">Applica un aspetto da un file preset. Le tue parole e impostazioni restano intatte.</string>
+    <string name="preset_saved">Preset salvato</string>
+    <string name="preset_applied">Preset applicato</string>
     <string name="pref_export_title">Esporta backup</string>
     <string name="pref_export_summary">Salva impostazioni, parole apprese e predizioni in un file</string>
     <string name="pref_import_title">Importa backup</string>

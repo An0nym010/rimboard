@@ -113,6 +113,12 @@
     <string name="pref_glide_title">Непрерывный ввод</string>
     <string name="pref_glide_summary">Проводите от буквы к букве, чтобы написать слово</string>
     <string name="cat_backup">Резервная копия</string>
+    <string name="pref_preset_export_title">Экспорт оформления</string>
+    <string name="pref_preset_export_summary">Сохраняет только внешний вид клавиатуры — файл достаточно мал, чтобы им поделиться</string>
+    <string name="pref_preset_import_title">Импорт оформления</string>
+    <string name="pref_preset_import_summary">Применяет внешний вид из файла. Ваши слова и настройки остаются без изменений.</string>
+    <string name="preset_saved">Оформление сохранено</string>
+    <string name="preset_applied">Оформление применено</string>
     <string name="pref_export_title">Экспорт копии</string>
     <string name="pref_export_summary">Сохранить настройки, выученные слова и предсказания в файл</string>
     <string name="pref_import_title">Импорт копии</string>

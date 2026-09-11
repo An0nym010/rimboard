@@ -113,6 +113,12 @@
     <string name="pref_glide_title">Escritura deslizante</string>
     <string name="pref_glide_summary">Desliza de letra en letra para escribir una palabra</string>
     <string name="cat_backup">Copia de seguridad</string>
+    <string name="pref_preset_export_title">Exportar preajuste de tema</string>
+    <string name="pref_preset_export_summary">Guarda solo el aspecto del teclado, lo bastante pequeño para compartirlo</string>
+    <string name="pref_preset_import_title">Importar preajuste de tema</string>
+    <string name="pref_preset_import_summary">Aplica un aspecto desde un archivo de preajuste. Tus palabras y ajustes no se tocan.</string>
+    <string name="preset_saved">Preajuste guardado</string>
+    <string name="preset_applied">Preajuste aplicado</string>
     <string name="pref_export_title">Exportar copia</string>
     <string name="pref_export_summary">Guardar ajustes, palabras aprendidas y predicciones en un archivo</string>
     <string name="pref_import_title">Importar copia</string>
