@@ -1,0 +1,4 @@
+<resources>
+    <string name="keyboard_preview_title">Aperçu</string>
+    <string name="keyboard_preview_hint">Essayez les touches ici. Balayez vers la droite en dehors du clavier pour revenir aux réglages d’apparence.</string>
+</resources>

@@ -963,6 +963,7 @@ class RimBoardService : InputMethodService(),
             kv.showTrail = Prefs.glideTrail(this)
             // The same request, applied to the one row that used to ignore it.
             strip?.labelScale = Prefs.labelScalePct(this) / 100f
+            suggestPanel?.labelScale = Prefs.labelScalePct(this) / 100f
             kv.longPressTimeoutMs = Prefs.longPressMs(this).toLong()
             kv.spaceSwipeH = when (Prefs.spaceSwipeH(this)) {
                 "language" -> 2

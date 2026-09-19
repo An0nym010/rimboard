@@ -1,0 +1,4 @@
+<resources>
+    <string name="keyboard_preview_title">Vorschau</string>
+    <string name="keyboard_preview_hint">Probiere die Tasten aus. Wische außerhalb der Tastatur nach rechts, um zu den Darstellungseinstellungen zurückzukehren.</string>
+</resources>

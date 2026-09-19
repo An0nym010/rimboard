@@ -21,6 +21,18 @@ import java.io.File
  */
 class ExpandedStripWiringTest {
 
+    @Test
+    fun `expanded suggestions honor the label size setting`() {
+        val panel = codeOnly(source("com/rimboard/keyboard/ui/SuggestionsPanelView.kt"))
+        assertTrue(service().contains("suggestPanel?.labelScale = Prefs.labelScalePct(this)"))
+        assertTrue(panel.contains("minSp = MIN_CHIP_SP * labelScale"))
+        assertTrue(panel.contains("maxSp = CHIP_SP * labelScale"))
+        assertTrue(panel.contains("it, null, MIN_CHIP_SP * labelScale"))
+        val setter = panel.substringAfter("var labelScale:").substringBefore("private companion object")
+        assertTrue("Changing size must invalidate the cached grid", setter.contains("builtForWidth = -1"))
+        assertTrue(setter.contains("rebuild()"))
+    }
+
     private fun source(rel: String): String {
         for (p in listOf("src/main/java/$rel", "app/src/main/java/$rel")) {
             val f = File(p)

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="appearance_pager" type="id" />
+    <string name="keyboard_preview_title">Preview</string>
+    <string name="keyboard_preview_hint">Try the keys here. Swipe right outside the keyboard to return to appearance settings.</string>
+</resources>

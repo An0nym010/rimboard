@@ -1,0 +1,4 @@
+<resources>
+    <string name="keyboard_preview_title">Önizleme</string>
+    <string name="keyboard_preview_hint">Tuşları burada deneyin. Görünüm ayarlarına dönmek için klavyenin dışında sağa kaydırın.</string>
+</resources>

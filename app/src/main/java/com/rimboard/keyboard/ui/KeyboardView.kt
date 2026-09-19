@@ -4,10 +4,8 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Canvas
-import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Rect
-import android.graphics.Shader
 import android.graphics.Typeface
 import android.os.Bundle
 import android.os.SystemClock
@@ -265,22 +263,8 @@ class KeyboardView(context: Context) : View(context) {
     private val baseSidePad = dp(3f)
     private val topPad = dp(6f)
     private val bottomPad = dp(5f)
-    /**
-     * Key corner radius, measured off Gboard rather than chosen.
-     *
-     * Gboard on the same phone (1080x2340, x2.75): keys 95x111px with a 12px
-     * gap and a corner radius of about 13px — **4.7dp**. RimBoard drew 11dp,
-     * more than twice as round, which is the whole of what made the two look
-     * different at a glance; the gaps already matched to within half a dp.
-     *
-     * This is a dimension, not artwork. Nothing of Gboard's is copied here —
-     * the number was read off a screenshot with a pixel walk down a key's left
-     * edge, and every shape this view draws is still its own.
-     *
-     * The design canvas says 11dp, so the canvas and the app now disagree about
-     * this one value; see `design-canvas` in the notes.
-     */
-    private val keyRadius = dp(4.7f)
+    // RimKeyboard.dc.html uses 11px corners at its 412px mobile viewport.
+    private val keyRadius = dp(11f)
 
     /**
      * Popups keep the rounder corner. They are a surface floating over the
@@ -317,9 +301,6 @@ class KeyboardView(context: Context) : View(context) {
     private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x26000000 }
     private val shadowRect = RectF()
     private val bgPaint = Paint()
-    private var bgShaderH = 0
-    private var bgShaderColor = 1
-    private var bgShaderRaised: Boolean? = null
     private val lastPressed = HashSet<Key>()
     private val nowPressed = HashSet<Key>()
     private val releaseAnim = HashMap<Key, Long>()
@@ -608,36 +589,6 @@ class KeyboardView(context: Context) : View(context) {
 
     // ---------- drawing ----------
 
-    /**
-     * Rebuilds the background paint, and only when something it depends on has
-     * changed: a resize, a theme, or the key style. Depth belongs to the raised
-     * style — flat uses a uniform field — so the gradient is part of what the
-     * style switch changes.
-     *
-     * It lives outside onDraw because the gradient allocation looks like a
-     * per-frame allocation there and lint reported it as one. The guard is what
-     * makes it not one, and a suppression on a 190-line onDraw would have
-     * covered every future allocation in it too.
-     */
-    private fun updateBackgroundPaint(t: KeyboardTheme) {
-        if (bgShaderH == height && bgShaderColor == t.background &&
-            bgShaderRaised == keyBorders
-        ) return
-        bgShaderColor = t.background
-        bgShaderH = height
-        bgShaderRaised = keyBorders
-        bgPaint.color = t.background
-        bgPaint.shader = if (keyBorders) {
-            val bottom =
-                mixColor(t.background, 0xFF000000.toInt(), if (t.isDark) 0.20f else 0.07f)
-            LinearGradient(
-                0f, 0f, 0f, height.toFloat(), t.background, bottom, Shader.TileMode.CLAMP
-            )
-        } else {
-            null
-        }
-    }
-
     override fun onDraw(canvas: Canvas) {
         val t = theme ?: return
         val lay = layout ?: return
@@ -649,7 +600,7 @@ class KeyboardView(context: Context) : View(context) {
         // sky, which leaves the theme alone.
         val photo = backgroundImagePresent()
         if (!backdropDrawn) {
-            updateBackgroundPaint(t)
+            bgPaint.color = t.background
             canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), bgPaint)
         }
         val tf = customTypeface ?: Typeface.DEFAULT
@@ -700,7 +651,7 @@ class KeyboardView(context: Context) : View(context) {
             val bgColor = when {
                 key.type == KeyType.ENTER -> t.accent
                 key.code == Codes.SHIFT && shiftState == ShiftState.CAPSLOCK -> t.accent
-                key.type == KeyType.FUNCTION -> mixColor(t.keyBgFunc, t.keyBgPressed, press)
+                key.type == KeyType.FUNCTION || key.type == KeyType.SPACE -> mixColor(t.keyBgFunc, t.keyBgPressed, press)
                 else -> mixColor(t.keyBg, t.keyBgPressed, press)
             }
             val gap = if (narrowGaps) gapX * 0.45f else gapX
@@ -711,7 +662,7 @@ class KeyboardView(context: Context) : View(context) {
             val radius = if (key.type == KeyType.ENTER) rectF.height() / 2f else keyRadius
             val bareLetter = flat && isLetter
             if (!bareLetter || press > 0f) {
-                if (!flat && !photo) {
+                if (!flat && !photo && key.type != KeyType.ENTER) {
                     shadowRect.set(rectF)
                     shadowRect.offset(0f, dp(1.4f))
                     canvas.drawRoundRect(shadowRect, radius, radius, shadowPaint)

@@ -261,6 +261,14 @@ class SettingsActivity : LocalisedActivity() {
         )
         hlp.setMargins((12 * d).toInt(), (12 * d).toInt(), (12 * d).toInt(), (4 * d).toInt())
         root.addView(header, hlp)
+        // Nested screens need room for their controls, especially below the
+        // live keyboard preview. Restore branding when returning to the root.
+        fun updateHeaderVisibility() {
+            header.visibility = if (supportFragmentManager.backStackEntryCount == 0)
+                View.VISIBLE else View.GONE
+        }
+        supportFragmentManager.addOnBackStackChangedListener { updateHeaderVisibility() }
+        updateHeaderVisibility()
 
         // Hidden until the magnifier is tapped, so the screen is unchanged for
         // anyone not searching.
@@ -312,8 +320,8 @@ class SettingsActivity : LocalisedActivity() {
             setPadding((20 * d).toInt(), (18 * d).toInt(), (20 * d).toInt(), (18 * d).toInt())
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                intArrayOf(0xFF1A73E8.toInt(), 0xFF0B47A1.toInt())
-            ).apply { cornerRadius = 18 * d }
+                intArrayOf(0xFF243B60.toInt(), 0xFF182638.toInt())
+            ).apply { cornerRadius = 24 * d }
         }
         card.addView(
             IconView(this, Icons.KEYBOARD).apply { color = 0xFFFFFFFF.toInt() },
@@ -397,14 +405,7 @@ class SettingsActivity : LocalisedActivity() {
             row.summary = if (i >= 0) labels.getOrNull(i) else null
         }
 
-        /**
-         * The Look and feel preview, pinned above the list on that screen only.
-         *
-         * A header rather than a row in the list, which is the whole of what
-         * makes it useful: a preview that scrolls away leaves you changing a
-         * control you cannot see the effect of, which is the state this screen
-         * was already in.
-         */
+        /** Interactive preview on the second appearance page. */
         private var preview: com.rimboard.keyboard.ui.KeyboardPreviewView? = null
 
         /**
@@ -419,11 +420,11 @@ class SettingsActivity : LocalisedActivity() {
             }
 
         /**
-         * Puts the keyboard above the list, on the Look and feel screen only.
+         * Puts the controls and keyboard on separate swipeable appearance pages.
          *
          * Wrapping the fragment's own view rather than replacing it: the
          * preference list keeps its recycler, its dividers and its scroll
-         * behaviour, and gains a sibling above it that does not move.
+         * behaviour, and gains a separate page for the interactive preview.
          */
         override fun onCreateView(
             inflater: android.view.LayoutInflater,
@@ -434,24 +435,8 @@ class SettingsActivity : LocalisedActivity() {
             if (arguments?.getInt(ARG_XML, 0) != R.xml.prefs_theme) return list
             val kb = com.rimboard.keyboard.ui.KeyboardPreviewView(requireContext())
             preview = kb
-            return android.widget.LinearLayout(requireContext()).apply {
-                orientation = android.widget.LinearLayout.VERTICAL
-                addView(
-                    kb,
-                    android.widget.LinearLayout.LayoutParams(
-                        android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
-                        android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
-                    )
-                )
-                addView(
-                    list,
-                    android.widget.LinearLayout.LayoutParams(
-                        android.widget.LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
-                    )
-                )
-            }
+            return com.rimboard.keyboard.ui.AppearancePages(requireContext(), list, kb)
         }
-
         override fun onDestroyView() {
             super.onDestroyView()
             preview = null

@@ -1,0 +1,4 @@
+<resources>
+    <string name="keyboard_preview_title">Anteprima</string>
+    <string name="keyboard_preview_hint">Prova i tasti qui. Scorri verso destra fuori dalla tastiera per tornare alle impostazioni di aspetto.</string>
+</resources>

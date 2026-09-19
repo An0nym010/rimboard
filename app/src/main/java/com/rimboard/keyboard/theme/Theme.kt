@@ -39,12 +39,12 @@ object Themes {
     )
 
     private fun dark() = KeyboardTheme(
-        background = 0xFF141A22.toInt(),
-        keyBg = 0xFF29323D.toInt(),
-        keyBgFunc = 0xFF1D242E.toInt(),
+        background = 0xFF111720.toInt(),
+        keyBg = 0xFF293545.toInt(),
+        keyBgFunc = 0xFF202C3B.toInt(),
         keyBgPressed = 0xFF3A4553.toInt(),
         keyText = 0xFFE8EBF0.toInt(),
-        keyHint = 0xFF868F9D.toInt(),
+        keyHint = 0xFFA0ADBF.toInt(),
         accent = 0xFF5C9CFF.toInt(),
         onAccent = 0xFF0D1218.toInt(),
         stripText = 0xFFE4E8EE.toInt(),

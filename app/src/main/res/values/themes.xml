@@ -2,6 +2,23 @@
 <resources>
     <style name="Theme.RimBoard" parent="Theme.Material3.DayNight">
         <item name="preferenceTheme">@style/PreferenceThemeOverlay</item>
+        <item name="android:windowBackground">@color/app_background</item>
+        <item name="colorSurface">@color/app_background</item>
+        <!--
+            The ink half of that surface. Claiming colorSurface and leaving
+            colorOnSurface to Material is the same half-a-pair mistake the
+            button label and the switch track were, and it reaches further:
+            every M3 text appearance resolves its colour from this one, so
+            the body text of every settings screen was being coloured by a
+            palette nothing else here uses. These two values are the
+            keyboard theme's own keyText, light and dark (Theme.kt), which
+            is what the surfaces beside them were already built from.
+        -->
+        <item name="colorOnSurface">@color/app_on_surface</item>
+        <item name="colorSurfaceContainer">@color/app_card</item>
+        <item name="android:statusBarColor">@color/app_background</item>
+        <item name="android:navigationBarColor">#111720</item>
+        <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
         <item name="colorPrimary">#1A73E8</item>
         <!--
             Overriding colorPrimary without this left the *label* on every

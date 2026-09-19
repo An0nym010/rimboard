@@ -72,6 +72,15 @@ class SuggestionsPanelView(context: Context) : ScrollView(context) {
     /** The width the rows were last built for, so a scroll does not rebuild. */
     private var builtForWidth = -1
 
+    /** Keep the expanded words at the same preferred scale as the strip. */
+    var labelScale: Float = 1f
+        set(value) {
+            if (field == value) return
+            field = value
+            builtForWidth = -1
+            rebuild()
+        }
+
     private companion object {
         /** Chip height, matching the strip's own row. */
         const val CHIP_H_DP = 44
@@ -147,12 +156,12 @@ class SuggestionsPanelView(context: Context) : ScrollView(context) {
         val chipSp = com.rimboard.keyboard.model.StripLayout.uniformTextSp(
             needDp = words.map {
                 ChipText.needDp(
-                    it, null, MIN_CHIP_SP, CHIP_PAD_DP * 2, resources.displayMetrics
+                    it, null, MIN_CHIP_SP * labelScale, CHIP_PAD_DP * 2, resources.displayMetrics
                 )
             },
             shareDp = words.map { shareDp },
-            minSp = MIN_CHIP_SP,
-            maxSp = CHIP_SP
+            minSp = MIN_CHIP_SP * labelScale,
+            maxSp = CHIP_SP * labelScale
         )
         for (row in ChipRows.rows(words, columns)) {
             val rowView = LinearLayout(context).apply {

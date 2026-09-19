@@ -56,6 +56,13 @@ class KeyboardPreviewView(context: Context) : FrameLayout(context) {
     private val strip = SuggestionStripView(context)
     private val keyboard = KeyboardView(context)
 
+    private var pageVisible = true
+
+    fun setPageVisible(visible: Boolean) {
+        pageVisible = visible
+        backdrop.starsEnabled = visible && backdrop.liveMode != "none"
+    }
+
     /** Which layout the preview is showing; `?123` and `ABC` move it. */
     private var kind = Kind.MAIN
 
@@ -110,6 +117,8 @@ class KeyboardPreviewView(context: Context) : FrameLayout(context) {
         KeyboardLook.applyTo(keyboard, ctx, look, landscape)
 
         KeyboardLook.applyBackdropTo(backdrop, look)
+        // ViewPager retains its adjacent page; do not animate a hidden preview.
+        setPageVisible(pageVisible)
 
         // The character bubble is a Look and feel setting in its own right, so
         // the preview is where somebody would go to decide whether they want

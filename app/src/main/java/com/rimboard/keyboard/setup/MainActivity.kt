@@ -17,6 +17,7 @@ class MainActivity : LocalisedActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        supportActionBar?.hide()
         setContentView(R.layout.activity_main)
 
         findViewById<Button>(R.id.btn_enable).setOnClickListener {

@@ -1,0 +1,4 @@
+<resources>
+    <string name="keyboard_preview_title">Prévia</string>
+    <string name="keyboard_preview_hint">Experimente as teclas aqui. Deslize para a direita fora do teclado para voltar às definições de aparência.</string>
+</resources>

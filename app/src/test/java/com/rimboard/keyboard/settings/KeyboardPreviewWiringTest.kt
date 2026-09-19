@@ -189,11 +189,9 @@ class KeyboardPreviewWiringTest {
     }
 
     @Test
-    fun `the preview is pinned, not a row in the list`() {
+    fun `the preview lives on a separate appearance page`() {
         assertTrue(
-            "the preview is built somewhere other than onCreateView, so it " +
-                "scrolls with the list and leaves you changing a control whose " +
-                "effect is off screen",
+            "the preview must belong to the appearance fragment lifecycle",
             settings.contains("override fun onCreateView(") &&
                 settings.contains("KeyboardPreviewView(requireContext())")
         )
@@ -202,5 +200,11 @@ class KeyboardPreviewWiringTest {
                 "one it describes",
             settings.contains("ARG_XML, 0) != R.xml.prefs_theme")
         )
+        assertTrue(settings.contains("AppearancePages(requireContext(), list, kb)"))
+        val pages = src("com/rimboard/keyboard/ui/AppearancePages.kt")
+        assertTrue(pages.contains("listOf(controls, previewPage)"))
+        assertTrue(pages.contains("tabs.setupWithViewPager(pager)"))
+        assertTrue("Hidden previews must not animate", pages.contains("preview.setPageVisible(false)"))
+        assertTrue("Keyboard gestures must not turn pages", pages.contains("v is KeyboardPreviewView ||"))
     }
 }

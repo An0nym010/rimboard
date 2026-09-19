@@ -1,119 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fillViewport="true">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="24dp">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/setup_title"
-            android:textAppearance="?attr/textAppearanceHeadlineMedium" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/setup_subtitle"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fillViewport="true" android:clipToPadding="false">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp" android:focusableInTouchMode="true">
+        <ImageView android:layout_width="48dp" android:layout_height="48dp"
+            android:padding="10dp" android:background="@drawable/setup_card"
+            android:src="@drawable/ic_tool_keyboard" app:tint="@color/app_accent"
+            android:importantForAccessibility="no" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:text="@string/setup_title"
+            android:textSize="32sp" android:fontFamily="sans-serif-medium"
+            android:textColor="?android:attr/textColorPrimary" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:layout_marginBottom="8dp"
+            android:text="@string/setup_subtitle" android:lineSpacingExtra="3dp"
             android:textAppearance="?attr/textAppearanceBodyMedium" />
-
-        <!-- Step 1 -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:text="@string/setup_step1_title"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="@string/setup_step1_desc"
-            android:textAppearance="?attr/textAppearanceBodySmall" />
-
-        <TextView
-            android:id="@+id/step1_status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="@string/setup_pending"
-            android:textAppearance="?attr/textAppearanceLabelLarge" />
-
-        <Button
-            android:id="@+id/btn_enable"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/setup_step1_button" />
-
-        <!-- Step 2 -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/setup_step2_title"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="@string/setup_step2_desc"
-            android:textAppearance="?attr/textAppearanceBodySmall" />
-
-        <TextView
-            android:id="@+id/step2_status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="@string/setup_pending"
-            android:textAppearance="?attr/textAppearanceLabelLarge" />
-
-        <Button
-            android:id="@+id/btn_switch"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/setup_step2_button" />
-
-        <!-- Step 3 -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/setup_step3_title"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="@string/setup_step3_desc"
-            android:textAppearance="?attr/textAppearanceBodySmall" />
-
-        <Button
-            android:id="@+id/btn_settings"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/setup_step3_button" />
-
-        <EditText
-            android:id="@+id/test_field"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:hint="@string/setup_test_hint"
-            android:inputType="textCapSentences|textMultiLine"
-            android:minLines="2"
-            android:importantForAutofill="no" />
-
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:orientation="vertical"
+            android:padding="18dp" android:background="@drawable/setup_card">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/setup_step1_title" android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:fontFamily="sans-serif-medium" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" android:text="@string/setup_step1_desc"
+                android:lineSpacingExtra="2dp" android:textAppearance="?attr/textAppearanceBodyMedium" />
+            <TextView android:id="@+id/step1_status" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                android:text="@string/setup_pending" android:textColor="@color/app_accent"
+                android:textAppearance="?attr/textAppearanceLabelLarge" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btn_enable"
+                style="@style/Widget.Material3.Button.OutlinedButton" android:textColor="@color/app_accent" app:strokeColor="@color/app_outline"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:minHeight="48dp" android:layout_marginTop="10dp"
+                app:cornerRadius="14dp" android:text="@string/setup_step1_button" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:orientation="vertical"
+            android:padding="18dp" android:background="@drawable/setup_card">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/setup_step2_title" android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:fontFamily="sans-serif-medium" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" android:text="@string/setup_step2_desc"
+                android:lineSpacingExtra="2dp" android:textAppearance="?attr/textAppearanceBodyMedium" />
+            <TextView android:id="@+id/step2_status" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                android:text="@string/setup_pending" android:textColor="@color/app_accent"
+                android:textAppearance="?attr/textAppearanceLabelLarge" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btn_switch"
+                style="@style/Widget.Material3.Button.OutlinedButton" android:textColor="@color/app_accent" app:strokeColor="@color/app_outline"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:minHeight="48dp" android:layout_marginTop="10dp"
+                app:cornerRadius="14dp" android:text="@string/setup_step2_button" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:orientation="vertical"
+            android:padding="18dp" android:background="@drawable/setup_card">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/setup_step3_title" android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:fontFamily="sans-serif-medium" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" android:text="@string/setup_step3_desc"
+                android:lineSpacingExtra="2dp" android:textAppearance="?attr/textAppearanceBodyMedium" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btn_settings"
+                style="@style/Widget.Material3.Button.TonalButton" app:backgroundTint="?attr/colorPrimaryContainer" android:textColor="?attr/colorOnPrimaryContainer"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:minHeight="48dp" android:layout_marginTop="10dp"
+                app:cornerRadius="14dp" android:text="@string/setup_step3_button" />
+        </LinearLayout>
+        <EditText android:id="@+id/test_field" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="20dp"
+            android:layout_marginBottom="12dp" android:background="@drawable/setup_card"
+            android:padding="18dp" android:textSize="18sp" android:gravity="top|start"
+            android:hint="@string/setup_test_hint" android:inputType="textCapSentences|textMultiLine"
+            android:minLines="3" android:importantForAutofill="no" />
     </LinearLayout>
 </ScrollView>

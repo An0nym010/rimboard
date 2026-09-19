@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="app_background">#F3F5F9</color>
+    <color name="app_card">#FFFFFF</color>
+    <color name="app_on_surface">#1B1E24</color>
+    <color name="app_outline">#E1E6EF</color>
+    <color name="app_accent">#205EBC</color>
     <color name="ic_launcher_background">#2563EB</color>
 </resources>

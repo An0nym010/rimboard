@@ -1,0 +1,4 @@
+<resources>
+    <string name="keyboard_preview_title">Предпросмотр</string>
+    <string name="keyboard_preview_hint">Попробуйте клавиши. Проведите вправо вне клавиатуры, чтобы вернуться к настройкам оформления.</string>
+</resources>

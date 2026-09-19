@@ -257,6 +257,7 @@ dependencies {
     // Already arrives transitively via material, but the toolbar picker depends
     // on it directly (ItemTouchHelper), so pin it rather than inherit it.
     implementation("androidx.recyclerview:recyclerview:1.3.2")
+    implementation("androidx.viewpager:viewpager:1.0.0")
     // Builds the style bundle an inline autofill request carries, so the
     // password manager's chips are drawn in this keyboard's colours rather
     // than the platform default. Nothing else in the library is used, and it

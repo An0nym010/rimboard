@@ -23,6 +23,21 @@ import androidx.appcompat.app.AppCompatActivity
  */
 abstract class LocalisedActivity : AppCompatActivity() {
 
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Android 8.0 only supports light navigation icons; keep its bar dark.
+        if (android.os.Build.VERSION.SDK_INT >= 27) {
+            window.navigationBarColor = androidx.core.content.ContextCompat.getColor(
+                this, com.rimboard.keyboard.R.color.app_background
+            )
+            val night = resources.configuration.uiMode and
+                android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+            androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+                .isAppearanceLightNavigationBars = !night
+        }
+    }
+
     /** The interface language this instance's resources were built for. */
     private var builtFor: String? = null
 

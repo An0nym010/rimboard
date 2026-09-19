@@ -111,8 +111,20 @@ class PhotoBackdrop(context: Context) : LinearLayout(context) {
         }
     }
 
+    /**
+     * Starts the frame loop, unless there is nothing on screen to animate for.
+     *
+     * [onWindowVisibilityChanged] stops the loop when the keyboard is hidden,
+     * for the reason written beside it. Three other paths *start* it —
+     * [onAttachedToWindow], the [starsEnabled] setter and [nudgeStars] — and
+     * none of them asked whether the window was visible, so the stop rule was
+     * enforced in one place and ignored in three. Attached but hidden is the
+     * ordinary state of a keyboard between fields, and this callback
+     * reschedules itself forever, so a start on that path is not one wasted
+     * frame but a sky that goes on drifting behind a window nobody can see.
+     */
     private fun startFrames() {
-        if (framesRunning || !isAttachedToWindow) return
+        if (framesRunning || !isAttachedToWindow || windowVisibility != VISIBLE) return
         framesRunning = true
         lastFrameNs = 0L
         postOnAnimation(frame)
