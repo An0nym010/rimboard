@@ -289,6 +289,15 @@ The latest release is **2.9.1**. See **[CHANGELOG.md](CHANGELOG.md)** for the re
   settings, learned words, predictions — goes into one JSON file you control,
   written through the system file picker. Move it between devices yourself;
   nothing ever leaves the phone otherwise.
+- **Export / Import theme preset** (Settings → Backup): the *look* and nothing
+  else, for handing to someone who liked your keyboard rather than to your next
+  phone. Twelve settings, **849 bytes** — small enough to paste into a message —
+  with no learned words, no languages, no contacts, no network mode and no
+  pinned tools; the custom font and background photo are left out too, because a
+  preset worth pasting is worth more than one carrying a megabyte of wallpaper.
+  Importing one writes only those look settings and removes nothing, so unlike a
+  restore it asks for no confirmation, and a preset offered to the restore path
+  is refused by name so it cannot take your languages and dictionaries with it.
 
 ## Translation and proofreading (`online` build only)
 
