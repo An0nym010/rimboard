@@ -53,24 +53,26 @@ jobs:
       # at.
       - name: Decide whether this build publishes a release
         id: rel
+        env:
+          MANUAL_RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           if [ "${{ startsWith(github.ref, 'refs/tags/') }}" = "true" ]; then
             tag="$GITHUB_REF_NAME"
           elif [ "${{ inputs.publish_release }}" = "true" ]; then
-            tag="${{ inputs.release_tag }}"
+            tag="$MANUAL_RELEASE_TAG"
             if [ -z "$tag" ]; then
               echo "::error::Publish was ticked but no tag was given. Re-run with a tag such as v2.8.1."
               exit 1
             fi
-            case "$tag" in
-              v*) ;;
-              *) echo "::error::A release tag has to start with v, e.g. v2.8.1. Got '$tag'."; exit 1 ;;
-            esac
           else
             echo "publish=false" >> "$GITHUB_OUTPUT"
             echo "tag=" >> "$GITHUB_OUTPUT"
             echo "not publishing a release"
             exit 0
+          fi
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9][A-Za-z0-9._-]*)?$ ]]; then
+            echo "::error::Use a version tag such as v2.9.1 or v2.9.1-rc1."
+            exit 1
           fi
           echo "publish=true" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
@@ -183,6 +185,30 @@ jobs:
               exit 1
             fi
           fi
+
+      # Android adds a flavor suffix; a prerelease tag can also carry a CI
+      # label such as -rc1 without changing the version built by Gradle.
+      - name: Verify APK versions match the release tag
+        if: steps.rel.outputs.publish == 'true'
+        env:
+          TAG: ${{ steps.rel.outputs.tag }}
+        run: |
+          AAPT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt"
+          tag_version="${TAG#v}"
+          base_version="${tag_version%%-*}"
+          for flavor in offline online; do
+            apk="app/build/outputs/apk/$flavor/release/app-$flavor-release.apk"
+            if ! badging="$("$AAPT" dump badging "$apk")"; then
+              echo "::error::Could not read the packaged version of the $flavor APK."
+              exit 1
+            fi
+            actual="$(sed -n "s/^package: .* versionName='\([^']*\)'.*/\1/p" <<< "$badging")"
+            if [[ "$actual" != "$base_version-$flavor" && "$actual" != "$tag_version-$flavor" ]]; then
+              echo "::error::$flavor APK versionName is ${actual:-<missing>}; expected $base_version-$flavor or $tag_version-$flavor for $TAG."
+              exit 1
+            fi
+            echo "$flavor APK versionName $actual matches $TAG"
+          done
 
       # Named for a human rather than for Gradle's output layout: these end up
       # on a release page where the file name is the only thing distinguishing
